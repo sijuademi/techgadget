@@ -82,6 +82,8 @@ export default function cartReducer(state = initialStateCart, action) {
         ),
       };
     }
+    case "cart/clear":
+      return initialStateCart;
 
     default:
       return state;
@@ -113,5 +115,11 @@ export function decreaseCart(item) {
   return {
     type: "cart/decrease",
     payload: item,
+  };
+}
+
+export function clearCart() {
+  return {
+    type: "cart/clear",
   };
 }

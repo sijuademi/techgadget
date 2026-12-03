@@ -1,4 +1,11 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useFetchData } from "../hooks/useFetchData";
 
 const SearchContext = createContext();
@@ -6,20 +13,28 @@ const SearchContext = createContext();
 export function SearchProvider({ children }) {
   const [query, setQuery] = useState("");
   const [searchedProducts, setSearchedProducts] = useState([]);
+  const navigate = useNavigate();
+  const location = useLocation();
 
-  const { data: products } = useFetchData("products");
+  const { data: products = [] } = useFetchData("products");
 
-  function search() {
+  const search = useCallback(() => {
+    if (location.pathname !== "/") {
+      navigate("/");
+    }
+
     const searched = products.filter((product) =>
-      product.name.toLowerCase().includes(query),
+      product.name.toLowerCase().includes(query.toLowerCase()),
     );
+
     setSearchedProducts([...searched]);
     setQuery("");
-  }
+  }, [location.pathname, navigate, products, query]);
 
   useEffect(() => {
     function handleSearch(event) {
       if (event.key === "Enter") {
+        event.preventDefault();
         search();
       }
     }
@@ -29,7 +44,7 @@ export function SearchProvider({ children }) {
     return function () {
       window.removeEventListener("keydown", handleSearch);
     };
-  }, [query, products, setQuery, setSearchedProducts]);
+  }, [search]);
 
   function clearSearch() {
     setSearchedProducts([]);

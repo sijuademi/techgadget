@@ -15,14 +15,21 @@ function ProductDetails() {
   // Get the product Id from the URL
   const { id } = useParams();
   // Fetch products from our custom hook
-  const { data: products, isLoading } = useFetchData("products");
+  const { data: products, isLoading, error } = useFetchData("products");
 
   const dispatch = useDispatch();
 
   // Find the specific product
-  const product = products.find((p) => p.id === parseInt(id));
+  const product = products.find((p) => String(p.id) === String(id));
 
   if (isLoading) return <Loader />;
+  if (error) {
+    return (
+      <div className="mt-12 text-center text-red-600">
+        <p>{error}</p>
+      </div>
+    );
+  }
   if (!product) return <h2>No product found</h2>;
 
   let type = product.category.toLowerCase();

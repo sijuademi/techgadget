@@ -1,10 +1,12 @@
 import { useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
 import CartItem from "../components/CartItem";
 import OrderSummary from "../components/OrderSummary";
 import Button from "../components/Button";
 
 function Cart() {
   const { cartItems, totalAmount } = useSelector((store) => store);
+  const navigate = useNavigate();
 
   return (
     <div className="mx-6 pt-10 md:mx-12">
@@ -27,7 +29,12 @@ function Cart() {
         </div>
       </div>
       <div className="mb-12 flex w-full justify-center md:mt-8 md:w-[70%]">
-        <Button className="hover mx-auto w-full max-w-96 rounded-xl bg-blue-500 p-3 py-2 text-xl font-semibold capitalize text-white">
+        <Button
+          type="button"
+          disabled={cartItems.length === 0}
+          onClick={() => navigate("/checkout")}
+          className="hover mx-auto w-full max-w-96 rounded-xl bg-blue-500 p-3 py-2 text-xl font-semibold capitalize text-white disabled:cursor-not-allowed disabled:opacity-50"
+        >
           checkout
         </Button>
       </div>

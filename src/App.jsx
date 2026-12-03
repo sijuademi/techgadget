@@ -1,24 +1,25 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-// import ProductDetails from "./pages/ProductDetails";
+import { lazy, Suspense } from "react";
+
 import Cart from "./pages/Cart";
-// import Home from "./pages/Home";
+import Checkout from "./pages/Checkout";
+import OrderConfirmation from "./pages/OrderConfirmation";
 import PageNotFound from "./pages/PageNotFound";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import LoginPage from "./pages/LoginPage";
-
 import ProtectedRoute from "./pages/ProtectedRoute";
-import { lazy, Suspense } from "react";
 import Loader from "./components/Loader";
 import AppProviders from "./context/AppProviders";
+
 const Home = lazy(() => import("./pages/Home"));
 const ProductDetails = lazy(() => import("./pages/ProductDetails"));
 
 function App() {
   return (
     <div className="flex min-h-screen flex-col">
-      <AppProviders>
-        <BrowserRouter>
+      <BrowserRouter>
+        <AppProviders>
           <Navbar />
           <main>
             <Suspense fallback={<Loader />}>
@@ -34,14 +35,30 @@ function App() {
                     </ProtectedRoute>
                   }
                 />
+                <Route
+                  path="checkout"
+                  element={
+                    <ProtectedRoute>
+                      <Checkout />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="orders/:id"
+                  element={
+                    <ProtectedRoute>
+                      <OrderConfirmation />
+                    </ProtectedRoute>
+                  }
+                />
                 <Route path="login" element={<LoginPage />} />
                 <Route path="*" element={<PageNotFound />} />
               </Routes>
             </Suspense>
           </main>
           <Footer />
-        </BrowserRouter>
-      </AppProviders>
+        </AppProviders>
+      </BrowserRouter>
     </div>
   );
 }

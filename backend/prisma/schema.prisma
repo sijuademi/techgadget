@@ -1,0 +1,160 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  CUSTOMER
+  ADMIN
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  UNPAID
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum EmailStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+model User {
+  id           Int            @id @default(autoincrement())
+  fullName     String
+  email        String         @unique
+  passwordHash String?
+  phoneNumber  String?
+  role         UserRole       @default(CUSTOMER)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  oauthAccounts OAuthAccount[]
+  addresses     Address[]
+  orders        Order[]
+}
+
+model OAuthAccount {
+  id                Int      @id @default(autoincrement())
+  userId            Int
+  provider          String
+  providerAccountId String
+  createdAt         DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Product {
+  id            Int      @id @default(autoincrement())
+  name          String
+  description   String
+  sku           String   @unique
+  price         Decimal  @db.Decimal(10, 2)
+  currency      String   @default("USD")
+  stockQuantity Int      @default(25)
+  category      String
+  image         String
+  images        String[] @default([])
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  orderItems OrderItem[]
+
+  @@index([category])
+  @@index([isActive])
+}
+
+model Address {
+  id            Int      @id @default(autoincrement())
+  userId        Int
+  recipientName String
+  phoneNumber   String
+  streetAddress String
+  city          String
+  state         String
+  postalCode    String?
+  country       String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Order {
+  id              Int           @id @default(autoincrement())
+  customerId      Int?
+  idempotencyKey  String?       @unique
+  customerName    String
+  customerEmail   String
+  customerPhone   String
+  deliveryAddress Json
+  subtotal        Decimal       @db.Decimal(10, 2)
+  deliveryCharges Decimal       @db.Decimal(10, 2)
+  discount        Decimal       @db.Decimal(10, 2) @default(0)
+  finalTotal      Decimal       @db.Decimal(10, 2)
+  orderStatus     OrderStatus   @default(CONFIRMED)
+  paymentStatus   PaymentStatus @default(UNPAID)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  customer    User?        @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  items       OrderItem[]
+  emailOutbox EmailOutbox?
+
+  @@index([customerId])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id          Int     @id @default(autoincrement())
+  orderId     Int
+  productId   Int
+  productName String
+  unitPrice   Decimal @db.Decimal(10, 2)
+  quantity    Int
+  lineTotal   Decimal @db.Decimal(10, 2)
+
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model EmailOutbox {
+  id          Int         @id @default(autoincrement())
+  orderId     Int         @unique
+  recipient   String
+  subject     String
+  status      EmailStatus @default(PENDING)
+  attempts    Int         @default(0)
+  lastError   String?
+  sentAt      DateTime?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+}

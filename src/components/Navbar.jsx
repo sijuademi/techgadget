@@ -19,8 +19,7 @@ function Navbar() {
     (e) => {
       if (!isAuthenticated) {
         e.preventDefault();
-        alert("Please log in to access your cart");
-        navigate("/login");
+        navigate("/login", { state: { from: { pathname: "/cart" } } });
       } else {
         navigate("/cart");
       }

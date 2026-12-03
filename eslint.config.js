@@ -6,7 +6,7 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import reactPlugin from "eslint-plugin-react";
 
 export default defineConfig([
-  globalIgnores(["dist"]),
+  globalIgnores(["dist", "backend"]),
   {
     files: ["**/*.{js,jsx}"],
     plugins: { react: reactPlugin },

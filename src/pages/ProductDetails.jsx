@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 
 import Button from "../components/Button";
 import ProductCard from "../components/ProductCard";
@@ -7,20 +7,39 @@ import OrderNumber from "../components/OrderNumber";
 import { useFetchData } from "../hooks/useFetchData";
 import { useDispatch } from "react-redux";
 import { addToCart } from "../features/cartSlice";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Loader from "../components/Loader";
+import { useGrowth } from "../context/GrowthContext";
 
 function ProductDetails() {
-  const [orderNum, setOrderNum] = useState(1);
+  const [orderState, setOrderState] = useState({ productId: null, qty: 1 });
+  const [addedProductId, setAddedProductId] = useState(null);
   // Get the product Id from the URL
   const { id } = useParams();
   // Fetch products from our custom hook
   const { data: products, isLoading, error } = useFetchData("products");
+  const { getVariant, trackEvent } = useGrowth();
+  const pdpVariant = getVariant("exp_pdp_trust_urgency");
 
   const dispatch = useDispatch();
 
   // Find the specific product
   const product = products.find((p) => String(p.id) === String(id));
+  const orderNum =
+    String(orderState.productId) === String(id) ? orderState.qty : 1;
+  const justAdded = String(addedProductId) === String(id);
+
+  useEffect(() => {
+    if (!product) return;
+    trackEvent("product_viewed", {
+      experimentId: "exp_pdp_trust_urgency",
+      variant: pdpVariant,
+      productId: product.id,
+      productName: product.name,
+      price: Number(product.price),
+      category: product.category,
+    });
+  }, [product, pdpVariant, trackEvent]);
 
   if (isLoading) return <Loader />;
   if (error) {
@@ -78,14 +97,24 @@ function ProductDetails() {
 
   function handleAddToCart() {
     dispatch(addToCart({ ...product, quantity: orderNum }));
-    setOrderNum(1);
+    trackEvent("add_to_cart", {
+      source: "pdp",
+      experimentId: "exp_pdp_trust_urgency",
+      variant: pdpVariant,
+      productId: product.id,
+      productName: product.name,
+      price: Number(product.price),
+      quantity: orderNum,
+    });
+    setOrderState({ productId: id, qty: 1 });
+    setAddedProductId(id);
   }
 
   function increaseOrderNum() {
-    setOrderNum((s) => s + 1);
+    setOrderState({ productId: id, qty: orderNum + 1 });
   }
   function decreaseOrderNum() {
-    if (orderNum > 1) setOrderNum((s) => s - 1);
+    if (orderNum > 1) setOrderState({ productId: id, qty: orderNum - 1 });
   }
 
   return (
@@ -99,6 +128,12 @@ function ProductDetails() {
           />
         </div>
         <div className="p text-wrap md:basis-1/2">
+          {pdpVariant === "variant_b" && (
+            <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
+              <span className="h-2 w-2 rounded-full bg-emerald-500" />
+              In Stock — Ships within 24 hours
+            </div>
+          )}
           <h1 className="font-heading text-2xl font-bold md:text-3xl">
             {product.name}
           </h1>
@@ -118,8 +153,42 @@ function ProductDetails() {
             className="hover my-4 w-full rounded-lg bg-blue-500 py-2 text-center text-lg font-medium text-orange-50 md:py-3 md:text-2xl"
             onClick={handleAddToCart}
           >
-            Add to Cart
+            {pdpVariant === "variant_b"
+              ? `Add to Cart — $${(Number(product.price) * orderNum).toFixed(2)}`
+              : "Add to Cart"}
           </Button>
+
+          {pdpVariant === "variant_b" && justAdded && (
+            <div
+              role="status"
+              className="mb-4 flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900"
+            >
+              <span>✓ Added to your cart!</span>
+              <Link
+                to="/cart"
+                className="font-semibold text-emerald-800 underline hover:text-emerald-950"
+              >
+                View Cart &amp; Checkout →
+              </Link>
+            </div>
+          )}
+
+          {pdpVariant === "variant_b" && (
+            <div className="mt-2 grid grid-cols-3 gap-2 rounded-xl border border-gray-200 bg-gray-50 p-3 text-center text-xs text-gray-700">
+              <div>
+                <p className="font-semibold text-gray-900">Free Returns</p>
+                <p>30-day guarantee</p>
+              </div>
+              <div className="border-x border-gray-200 px-1">
+                <p className="font-semibold text-gray-900">2-Yr Warranty</p>
+                <p>Full coverage</p>
+              </div>
+              <div>
+                <p className="font-semibold text-gray-900">Secure Pay</p>
+                <p>SSL encrypted</p>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 

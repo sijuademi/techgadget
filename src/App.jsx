@@ -10,10 +10,12 @@ import Footer from "./components/Footer";
 import LoginPage from "./pages/LoginPage";
 import ProtectedRoute from "./pages/ProtectedRoute";
 import Loader from "./components/Loader";
+import GrowthQaDrawer from "./components/GrowthQaDrawer";
 import AppProviders from "./context/AppProviders";
 
 const Home = lazy(() => import("./pages/Home"));
 const ProductDetails = lazy(() => import("./pages/ProductDetails"));
+const GrowthDashboard = lazy(() => import("./pages/GrowthDashboard"));
 
 function App() {
   return (
@@ -51,12 +53,14 @@ function App() {
                     </ProtectedRoute>
                   }
                 />
+                <Route path="growth" element={<GrowthDashboard />} />
                 <Route path="login" element={<LoginPage />} />
                 <Route path="*" element={<PageNotFound />} />
               </Routes>
             </Suspense>
           </main>
           <Footer />
+          <GrowthQaDrawer />
         </AppProviders>
       </BrowserRouter>
     </div>

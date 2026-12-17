@@ -33,6 +33,18 @@ function Nav() {
         <li>
           <CategoryDropdown />
         </li>
+        <li>
+          <NavLink
+            to="/growth"
+            className={({ isActive }) =>
+              `transition-all duration-300 ${
+                isActive ? "border-b-2 border-blue-500 pb-1" : ""
+              }`
+            }
+          >
+            Growth Lab
+          </NavLink>
+        </li>
       </ul>
     </nav>
   );

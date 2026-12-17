@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 import Button from "../components/Button";
 import { useAuth } from "../context/AuthContext";
+import { useGrowth } from "../context/GrowthContext";
 import { clearCart } from "../features/cartSlice";
 import { createOrder } from "../services/orderService";
 
@@ -21,6 +22,7 @@ function generateIdempotencyKey() {
 function Checkout() {
   const { cartItems } = useSelector((store) => store);
   const { user } = useAuth();
+  const { trackEvent } = useGrowth();
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
@@ -118,6 +120,12 @@ function Checkout() {
         orderPayload,
         idempotencyKeyRef.current,
       );
+
+      trackEvent("order_completed", {
+        orderId: confirmedOrder.id,
+        itemCount: cartItems.length,
+        total: Number(confirmedOrder.finalTotal || summary.total),
+      });
 
       dispatch(clearCart());
       navigate(`/orders/${confirmedOrder.id}`, {

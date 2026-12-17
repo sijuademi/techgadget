@@ -3,11 +3,12 @@ import Button from "./Button";
 import { useDispatch } from "react-redux";
 import { addToCart } from "../features/cartSlice";
 import { memo, useCallback } from "react";
+import { useGrowth } from "../context/GrowthContext";
 
 function ProductCard({ product, className }) {
   const navigate = useNavigate();
-
   const dispatch = useDispatch();
+  const { trackEvent } = useGrowth();
 
   const handleCardClick = useCallback(() => {
     navigate(`/product/${product.id}`);
@@ -17,8 +18,15 @@ function ProductCard({ product, className }) {
     (e) => {
       e.stopPropagation();
       dispatch(addToCart(product));
+      trackEvent("add_to_cart", {
+        source: "catalog_card",
+        productId: product.id,
+        productName: product.name,
+        price: Number(product.price),
+        quantity: 1,
+      });
     },
-    [product, dispatch],
+    [product, dispatch, trackEvent],
   );
 
   return (

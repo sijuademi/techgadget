@@ -1,6 +1,6 @@
-# SijuTech Growth & Experimentation Log (`EXPERIMENTS.md`)
+# Khalil Gadgets Growth & Experimentation Log (`EXPERIMENTS.md`)
 
-This document tracks end-to-end conversion rate optimization (CRO) experiments built into the **SijuTech (TechGadget)** consumer e-commerce funnel (`Home → Product Details → Cart → Checkout → Order Confirmation`).
+This document tracks end-to-end conversion rate optimisation (CRO) experiments built into the **SijuTech (TechGadget)** consumer e-commerce funnel (`Home → Product Details → Cart → Checkout → Order Confirmation`).
 
 ## How to QA & Preview Experiments Live
 
